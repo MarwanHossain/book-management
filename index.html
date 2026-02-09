@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Management</title>
+    <link rel="stylesheet" href="https://matcha.mizu.sh/matcha.css">
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+
+</head>
+<body>
+    <h1>Add New Books</h1>
+    <input type="text" name="book" id="title" placeholder="Book Name"><br>
+    <input type="text" name="author" id="author" placeholder="Author"><br>
+    <button onclick="addBook()">Add Book</button>
+
+     <h1>Delete Book</h1>
+    <!-- <input type="text" name="book" id="bookID" placeholder="Book ID"><br> -->
+     <select id="bookID"></select>
+    <button onclick="deleteBooks()">Delete Book</button>
+
+    <Script>
+        // Axios Style
+        let dataLength= 0;
+        let dataID=0;
+        async function count() {
+            const apiUrl = "http://localhost:3000/books";
+            const bookdata = await axios.get(apiUrl);
+            dataLength= bookdata.data.length;
+            dataID= dataLength+1+"";
+        }
+
+async function bookOptions() {
+            
+             const apiUrl= "http://localhost:3000/books";
+
+            const bookData = await axios.get(apiUrl);
+            let opts="";
+            //This loops over indexes (0, 1, 2...), not objects.
+              for (let book of bookData.data){
+                opts+= ` <option value="${book.id}">${book.title}</option>`;
+              }
+
+              document.getElementById("bookID").innerHTML= opts;
+              
+        }
+
+        async function addBook() {
+        const apiUrl= "http://localhost:3000/books";
+        const title = document.getElementById("title").value;
+        const author = document.getElementById("author").value;
+        await count();
+        const postData={title,author, "id":dataID};
+        await axios.post(apiUrl,postData);
+        alert ("Book Added");
+        await bookOptions();
+        }
+
+        async function deleteBooks() {
+            const book = document.getElementById("bookID").value;
+             const apiUrl=`http://localhost:3000/books/${book}`;
+             await axios.delete(apiUrl);
+            alert ("Book Deleted");
+await bookOptions();
+
+        }
+        bookOptions();
+    </Script>
+</body>
+</html>
